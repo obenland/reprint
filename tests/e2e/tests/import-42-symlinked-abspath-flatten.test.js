@@ -129,7 +129,6 @@ require ABSPATH . 'wp-blog-header.php';
         beforeAll(() => {
             flattenTo = join(tempDir, 'flattened');
             const result = runImporter(importUrl(), tempDir, 'flat-document-root', {
-                secret: getSiteSecret(site),
                 extraArgs: [`--flatten-to=${flattenTo}`],
             });
             assert.equal(
