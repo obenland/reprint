@@ -7820,12 +7820,10 @@ class ImportClient
                     break;
                 } catch (InterruptedResponseException $e) {
                     // The server may crash mid-response (max_execution_time,
-                    // OOM, fatal error). Keep $sql_buffer intact so the next
-                    // invocation reloads it and continues from the last
-                    // complete response part.
+                    // OOM, fatal error).
                     $this->audit_log(
                         "SQL BUFFER | buffered_sql=" . strlen($sql_buffer) .
-                        " bytes | saving state after interrupted response",
+                        " bytes | interrupted source response",
                         true,
                     );
                     $this->assert_can_resume_after_interrupted_response(
@@ -7834,6 +7832,17 @@ class ImportClient
                         $cursor,
                         $e,
                     );
+                    if ($mode === "mysql") {
+                        // Continue from the last complete multipart part while
+                        // retaining any partial SQL statement from earlier parts.
+                        $this->audit_log(
+                            "SQL RETRY | resuming source request with " .
+                            strlen($sql_buffer) .
+                            " buffered bytes",
+                            true,
+                        );
+                        continue;
+                    }
                     if ($sql_handle) {
                         fflush($sql_handle);
                     }
